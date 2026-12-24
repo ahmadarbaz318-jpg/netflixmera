@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg_backdrop_aakhrisvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E0F14"/>
+      <stop offset="100%" stop-color="#1C1E29"/>
+    </linearGradient>
+    <radialGradient id="glow_backdrop_aakhrisvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#E50914" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0E0F14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg_backdrop_aakhrisvg)"/>
+  <rect width="1280" height="720" fill="url(#glow_backdrop_aakhrisvg)"/>
+  <line x1="256" y1="720" x2="588.8000000000001" y2="251.99999999999997" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+              <line x1="1024" y1="720" x2="691.2" y2="251.99999999999997" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+              <circle cx="640" cy="230.4" r="14" fill="#E50914" opacity="0.8"/>
+  <rect x="0" y="468" width="1280" height="251.99999999999997" fill="url(#bg_backdrop_aakhrisvg)" opacity="0.4"/>
+</svg>

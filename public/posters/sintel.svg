@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg_sintelsvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#190B0E"/>
+      <stop offset="100%" stop-color="#3B1219"/>
+    </linearGradient>
+    <radialGradient id="glow_sintelsvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#E50914" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#190B0E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg_sintelsvg)"/>
+  <rect width="600" height="800" fill="url(#glow_sintelsvg)"/>
+  <polygon points="300,160 408,600 300,512 192,600" fill="#E50914" opacity="0.22"/>
+              <polygon points="300,160 408,600 300,512" fill="none" stroke="#E50914" stroke-width="1.5" opacity="0.65"/>
+  <rect x="0" y="520" width="600" height="280" fill="url(#bg_sintelsvg)" opacity="0.4"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg_backdrop_cosmossvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0C1821"/>
+      <stop offset="100%" stop-color="#1B3A4B"/>
+    </linearGradient>
+    <radialGradient id="glow_backdrop_cosmossvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0C1821" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg_backdrop_cosmossvg)"/>
+  <rect width="1280" height="720" fill="url(#glow_backdrop_cosmossvg)"/>
+  <ellipse cx="640" cy="360" rx="435.20000000000005" ry="86.39999999999999" transform="rotate(-18 640 360)" fill="none" stroke="#38BDF8" stroke-width="2" opacity="0.6"/>
+              <circle cx="640" cy="360" r="100.80000000000001" fill="#38BDF8" opacity="0.25"/>
+  <rect x="0" y="468" width="1280" height="251.99999999999997" fill="url(#bg_backdrop_cosmossvg)" opacity="0.4"/>
+</svg>

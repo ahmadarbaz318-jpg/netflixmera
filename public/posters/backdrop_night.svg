@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg_backdrop_nightsvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08080A"/>
+      <stop offset="100%" stop-color="#18181D"/>
+    </linearGradient>
+    <radialGradient id="glow_backdrop_nightsvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#D4D4D8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#08080A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg_backdrop_nightsvg)"/>
+  <rect width="1280" height="720" fill="url(#glow_backdrop_nightsvg)"/>
+  <circle cx="640" cy="244.8" r="122.4" fill="#E4E4E7" opacity="0.78"/>
+              <path d="M 0 590.4 L 448 475.20000000000005 L 640 518.4 L 870.4000000000001 453.6 L 1280 590.4 L 1280 720 L 0 720 Z" fill="#050507"/>
+  <rect x="0" y="468" width="1280" height="251.99999999999997" fill="url(#bg_backdrop_nightsvg)" opacity="0.4"/>
+</svg>

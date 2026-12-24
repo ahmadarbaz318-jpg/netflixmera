@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg_kagaz_ke_sitaresvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1321"/>
+      <stop offset="100%" stop-color="#1D2D44"/>
+    </linearGradient>
+    <radialGradient id="glow_kagaz_ke_sitaresvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0D1321" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg_kagaz_ke_sitaresvg)"/>
+  <rect width="600" height="800" fill="url(#glow_kagaz_ke_sitaresvg)"/>
+  <circle cx="210" cy="240" r="3" fill="#F59E0B" opacity="0.9"/>
+              <circle cx="375" cy="180" r="4" fill="#ffffff" opacity="0.8"/>
+              <circle cx="420" cy="340" r="2.5" fill="#F59E0B" opacity="0.7"/>
+              <circle cx="255" cy="420" r="2" fill="#ffffff" opacity="0.6"/>
+              <polyline points="210,240 375,180 420,340 255,420 210,240" fill="none" stroke="#F59E0B" stroke-width="1.2" opacity="0.45"/>
+              <circle cx="300" cy="300" r="192" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.15"/>
+  <rect x="0" y="520" width="600" height="280" fill="url(#bg_kagaz_ke_sitaresvg)" opacity="0.4"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg_elephants_dreamsvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111018"/>
+      <stop offset="100%" stop-color="#252136"/>
+    </linearGradient>
+    <radialGradient id="glow_elephants_dreamsvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#111018" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg_elephants_dreamsvg)"/>
+  <rect width="600" height="800" fill="url(#glow_elephants_dreamsvg)"/>
+  <circle cx="245.99999999999997" cy="360" r="120" fill="none" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="12 8" opacity="0.5"/>
+              <circle cx="354" cy="440.00000000000006" r="84.00000000000001" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6" opacity="0.3"/>
+  <rect x="0" y="520" width="600" height="280" fill="url(#bg_elephants_dreamsvg)" opacity="0.4"/>
+</svg>

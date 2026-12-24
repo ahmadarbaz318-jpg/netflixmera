@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg_aakhri_stationsvg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E0F14"/>
+      <stop offset="100%" stop-color="#1C1E29"/>
+    </linearGradient>
+    <radialGradient id="glow_aakhri_stationsvg" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#E50914" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0E0F14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg_aakhri_stationsvg)"/>
+  <rect width="600" height="800" fill="url(#glow_aakhri_stationsvg)"/>
+  <line x1="120" y1="800" x2="276" y2="280" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+              <line x1="480" y1="800" x2="324" y2="280" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+              <circle cx="300" cy="256" r="14" fill="#E50914" opacity="0.8"/>
+  <rect x="0" y="520" width="600" height="280" fill="url(#bg_aakhri_stationsvg)" opacity="0.4"/>
+</svg>
