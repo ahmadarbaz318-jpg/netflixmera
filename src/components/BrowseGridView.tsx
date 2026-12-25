@@ -3,34 +3,56 @@ import { Bookmark, Search, X } from 'lucide-react';
 import { ContinueWatchingEntry, MediaItem, NavTab } from '../types/media';
 import { MediaCard } from './MediaCard';
 import { MediaCarousel } from './MediaCarousel';
+import { VoiceSearchButton } from './VoiceSearchButton';
 
 interface BrowseGridViewProps {
-  mode: Exclude<NavTab, 'home'>;
+  mode: Exclude<NavTab, 'home' | 'collections'>;
   items: MediaItem[];
   watchlistIds: string[];
   continueEntries: ContinueWatchingEntry[];
+  upvotedIds?: string[];
+  upvoteCounts?: Record<string, number>;
   onSelect: (item: MediaItem) => void;
   onPlay: (item: MediaItem) => void;
   onToggleWatchlist: (id: string) => void;
+  onToggleUpvote?: (id: string) => void;
+  onHoverMedia?: (item: MediaItem | null) => void;
   onRemoveContinue: (mediaId: string) => void;
   onGoHome: () => void;
 }
 
-const GENRE_FILTERS = ['All', 'Action', 'Sci-Fi', 'Drama', 'Comedy', 'Thriller'];
+type FormatFilter = 'All' | 'Movies' | 'Series' | 'Playlists';
+
+const FORMAT_FILTERS: FormatFilter[] = ['All', 'Movies', 'Series', 'Playlists'];
 const LANGUAGE_FILTERS = ['All', 'Hindi', 'English'];
+const GENRE_FILTERS = [
+  'All',
+  'Action',
+  'Sci-Fi',
+  'Drama',
+  'Comedy',
+  'Thriller',
+  'Documentary',
+  'Music',
+];
 
 export function BrowseGridView({
   mode,
   items,
   watchlistIds,
   continueEntries,
+  upvotedIds,
+  upvoteCounts,
   onSelect,
   onPlay,
   onToggleWatchlist,
+  onToggleUpvote,
+  onHoverMedia,
   onRemoveContinue,
   onGoHome,
 }: BrowseGridViewProps) {
   const [query, setQuery] = useState('');
+  const [formatFilter, setFormatFilter] = useState<FormatFilter>('All');
   const [selectedGenre, setSelectedGenre] = useState('All');
   const [selectedLanguage, setSelectedLanguage] = useState('All');
 
@@ -51,6 +73,22 @@ export function BrowseGridView({
       if (mode === 'movies' && item.type !== 'movie') return false;
       if (mode === 'series' && item.type !== 'series') return false;
       if (mode === 'watchlist' && !watchlistIds.includes(item.id)) return false;
+
+      if (mode === 'search' || mode === 'watchlist') {
+        if (formatFilter === 'Movies' && item.type !== 'movie') return false;
+        if (
+          formatFilter === 'Series' &&
+          (item.type !== 'series' || item.videoType === 'youtube-playlist')
+        ) {
+          return false;
+        }
+        if (
+          formatFilter === 'Playlists' &&
+          item.videoType !== 'youtube-playlist'
+        ) {
+          return false;
+        }
+      }
 
       if (selectedLanguage !== 'All') {
         const langs = item.availableLanguages || [item.language];
@@ -79,20 +117,34 @@ export function BrowseGridView({
 
       return true;
     });
-  }, [items, mode, watchlistIds, selectedLanguage, selectedGenre, query]);
+  }, [
+    items,
+    mode,
+    watchlistIds,
+    formatFilter,
+    selectedLanguage,
+    selectedGenre,
+    query,
+  ]);
 
-  const headings: Record<Exclude<NavTab, 'home'>, { title: string; subtitle: string }> = {
+  const headings: Record<
+    Exclude<NavTab, 'home' | 'collections'>,
+    { title: string; subtitle: string }
+  > = {
     movies: {
       title: 'Movies',
-      subtitle: 'Feature films, indie premieres, and curated cinema in Hindi & English',
+      subtitle:
+        'Feature films, indie premieres, and curated cinema in Hindi & English',
     },
     series: {
-      title: 'Web Series',
-      subtitle: 'Binge-ready original campus dramas, thrillers, and episodic anthologies',
+      title: 'Web Series & Playlists',
+      subtitle:
+        'Binge-ready original campus dramas, thrillers, and curated series playlists',
     },
     search: {
       title: 'Search & Discover',
-      subtitle: 'Filter instantly by title, cast, genre, or audio language',
+      subtitle:
+        'Filter instantly by title, format, genre, or audio language',
     },
     watchlist: {
       title: 'My List',
@@ -101,7 +153,7 @@ export function BrowseGridView({
   };
 
   return (
-    <div className="min-h-screen pt-6 md:pt-24 pb-24 animate-view-in">
+    <div className="min-h-screen pt-24 pb-28 animate-view-in">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Header */}
         <div className="mb-6">
@@ -120,9 +172,13 @@ export function BrowseGridView({
               title="Continue Watching"
               items={continueItems}
               watchlistIds={watchlistIds}
+              upvotedIds={upvotedIds}
+              upvoteCounts={upvoteCounts}
               onSelect={onSelect}
               onPlay={onPlay}
               onToggleWatchlist={onToggleWatchlist}
+              onToggleUpvote={onToggleUpvote}
+              onHoverMedia={onHoverMedia}
               continueEntries={continueMap}
               onRemoveContinue={onRemoveContinue}
             />
@@ -132,7 +188,7 @@ export function BrowseGridView({
         {/* Search & Filter Toolbar */}
         <div className="space-y-4 mb-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            {/* Search Box */}
+            {/* Search Box with Voice Search */}
             <div className="relative flex-1 max-w-xl">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
               <input
@@ -142,40 +198,69 @@ export function BrowseGridView({
                 autoFocus={mode === 'search'}
                 placeholder="Search titles, genres, or cast..."
                 aria-label="Search titles, genres, or cast"
-                className="w-full h-11 pl-10 pr-10 rounded-xl bg-[#141418] border border-white/10 text-sm text-white placeholder-[#9CA3AF] focus:outline-none focus:border-[#E50914] transition-colors"
+                className="w-full h-11 pl-10 pr-20 rounded-xl bg-white/[0.05] backdrop-blur-xl border border-white/10 text-sm text-white placeholder-[#9CA3AF] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
               />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="Clear search"
+                    className="h-7 w-7 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+                <VoiceSearchButton onTranscript={(text) => setQuery(text)} />
+              </div>
             </div>
 
-            {/* Language Filter */}
-            <div
-              className="flex items-center gap-1 p-1 rounded-xl bg-[#141418] border border-white/[0.08] self-start"
-              role="group"
-              aria-label="Filter by language"
-            >
-              {LANGUAGE_FILTERS.map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => setSelectedLanguage(lang)}
-                  className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    selectedLanguage === lang
-                      ? 'bg-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.3)]'
-                      : 'text-[#9CA3AF] hover:text-white'
-                  }`}
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Format Filter Pills (All, Movies, Series, Playlists) */}
+              {(mode === 'search' || mode === 'watchlist') && (
+                <div
+                  className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.05] backdrop-blur-xl border border-white/10"
+                  role="group"
+                  aria-label="Filter by format"
                 >
-                  {lang}
-                </button>
-              ))}
+                  {FORMAT_FILTERS.map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      onClick={() => setFormatFilter(fmt)}
+                      className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        formatFilter === fmt
+                          ? 'bg-white text-[#0A0A0C]'
+                          : 'text-[#9CA3AF] hover:text-white'
+                      }`}
+                    >
+                      {fmt}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Language Filter */}
+              <div
+                className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.05] backdrop-blur-xl border border-white/10"
+                role="group"
+                aria-label="Filter by language"
+              >
+                {LANGUAGE_FILTERS.map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setSelectedLanguage(lang)}
+                    className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      selectedLanguage === lang
+                        ? 'bg-[var(--accent-primary)] text-white shadow-[0_0_16px_var(--accent-glow)]'
+                        : 'text-[#9CA3AF] hover:text-white'
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -190,10 +275,10 @@ export function BrowseGridView({
                 key={genre}
                 type="button"
                 onClick={() => setSelectedGenre(genre)}
-                className={`min-h-[38px] px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium border backdrop-blur-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedGenre === genre
                     ? 'bg-white text-[#0A0A0C] border-white font-semibold'
-                    : 'bg-[#141418] text-zinc-300 border-white/10 hover:border-white/25 hover:text-white'
+                    : 'bg-white/[0.05] text-zinc-300 border-white/10 hover:border-white/25 hover:text-white'
                 }`}
               >
                 {genre}
@@ -208,15 +293,19 @@ export function BrowseGridView({
             Showing {filteredItems.length}{' '}
             {filteredItems.length === 1 ? 'title' : 'titles'}
           </span>
-          {(query || selectedGenre !== 'All' || selectedLanguage !== 'All') && (
+          {(query ||
+            formatFilter !== 'All' ||
+            selectedGenre !== 'All' ||
+            selectedLanguage !== 'All') && (
             <button
               type="button"
               onClick={() => {
                 setQuery('');
+                setFormatFilter('All');
                 setSelectedGenre('All');
                 setSelectedLanguage('All');
               }}
-              className="text-[#E50914] hover:underline font-medium cursor-pointer"
+              className="text-[var(--accent-primary)] hover:underline font-medium cursor-pointer"
             >
               Reset filters
             </button>
@@ -231,15 +320,19 @@ export function BrowseGridView({
                 <MediaCard
                   item={item}
                   isSaved={watchlistIds.includes(item.id)}
+                  hasUpvoted={upvotedIds?.includes(item.id) ?? false}
+                  upvoteCount={upvoteCounts?.[item.id] ?? 0}
                   onSelect={onSelect}
                   onPlay={onPlay}
                   onToggleWatchlist={onToggleWatchlist}
+                  onToggleUpvote={onToggleUpvote}
+                  onHoverMedia={onHoverMedia}
                 />
               </div>
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl bg-[#141418] border border-white/[0.08] p-10 sm:p-14 text-center max-w-lg mx-auto my-8">
+          <div className="rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/10 p-10 sm:p-14 text-center max-w-lg mx-auto my-8">
             <Bookmark className="h-9 w-9 text-[#9CA3AF] mx-auto mb-3" />
             <h2 className="font-display text-xl font-bold text-white mb-1.5">
               {mode === 'watchlist'
@@ -249,12 +342,12 @@ export function BrowseGridView({
             <p className="text-sm text-[#9CA3AF] mb-5">
               {mode === 'watchlist'
                 ? 'Bookmark movies or series from the catalog to build your personal watchlist.'
-                : 'Try adjusting your search query, genre, or language filter.'}
+                : 'Try adjusting your search query, format, genre, or language filter.'}
             </p>
             <button
               type="button"
               onClick={onGoHome}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#F41622] text-white text-sm font-semibold transition-colors cursor-pointer"
+              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold transition-colors cursor-pointer"
             >
               Explore Featured Titles
             </button>

@@ -1,5 +1,5 @@
 export type MediaType = 'movie' | 'series';
-export type VideoType = 'youtube' | 'mp4';
+export type VideoType = 'youtube' | 'youtube-playlist' | 'mp4';
 
 export interface Episode {
   id: string;
@@ -7,6 +7,7 @@ export interface Episode {
   title: string;
   duration: string;
   durationSeconds?: number;
+  skipIntro?: number;
   description: string;
   videoType: VideoType;
   videoSource: string;
@@ -24,6 +25,7 @@ export interface MediaItem {
   rating: string;
   duration: string;
   durationSeconds?: number;
+  skipIntro?: number;
   posterUrl: string;
   backdropUrl: string;
   description: string;
@@ -36,6 +38,14 @@ export interface MediaItem {
   classic?: boolean;
   accentTone?: string;
   episodes?: Episode[];
+  userAdded?: boolean;
+}
+
+export interface EpisodeProgressRecord {
+  progressSeconds: number;
+  durationSeconds: number;
+  progressPercent: number;
+  updatedAt: number;
 }
 
 export interface ContinueWatchingEntry {
@@ -47,6 +57,57 @@ export interface ContinueWatchingEntry {
   durationSeconds: number;
   progressPercent: number;
   updatedAt: number;
+  episodeProgress?: Record<string, EpisodeProgressRecord>;
 }
 
-export type NavTab = 'home' | 'movies' | 'series' | 'search' | 'watchlist';
+export type AvatarId = 'crimson' | 'cyber' | 'gold' | 'indigo' | 'emerald';
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  avatarId: AvatarId;
+  pin?: string;
+}
+
+export type VibeThemeId =
+  | 'velvet-midnight'
+  | 'obsidian-crimson'
+  | 'cyber-aurora';
+
+export type AmbientBackdropId = 'bokeh' | 'nebula' | 'curtain';
+
+export interface UserCollection {
+  id: string;
+  name: string;
+  mediaIds: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface MomentBookmark {
+  id: string;
+  profileId: string;
+  mediaId: string;
+  episodeId?: string;
+  seconds: number;
+  note: string;
+  createdAt: number;
+}
+
+export interface QuickNote {
+  id: string;
+  profileId: string;
+  mediaId: string;
+  episodeId?: string;
+  seconds: number;
+  text: string;
+  createdAt: number;
+}
+
+export type NavTab =
+  | 'home'
+  | 'movies'
+  | 'series'
+  | 'collections'
+  | 'search'
+  | 'watchlist';

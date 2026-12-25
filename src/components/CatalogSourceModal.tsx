@@ -53,19 +53,19 @@ export function CatalogSourceModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-view-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xl animate-view-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="catalog-source-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-[#141418] border border-white/10 p-6 shadow-2xl"
+        className="w-full max-w-lg rounded-2xl bg-[#0D0D14]/88 backdrop-blur-2xl border border-white/15 p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-2.5">
-            <Database className="h-5 w-5 text-[#E50914]" />
+            <Database className="h-5 w-5 text-[var(--accent-primary)]" />
             <h2
               id="catalog-source-title"
               className="font-display text-lg font-bold text-white"

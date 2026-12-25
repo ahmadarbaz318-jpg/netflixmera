@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Film } from 'lucide-react';
 
 interface MediaImageProps {
@@ -8,13 +8,37 @@ interface MediaImageProps {
   className?: string;
 }
 
-export function MediaImage({ src, alt, title, className = '' }: MediaImageProps) {
-  const [hasError, setHasError] = useState(false);
+const DEFAULT_POSTER_FALLBACK = '/posters/backdrop_campus.svg';
 
-  if (!src || hasError) {
+export function MediaImage({ src, alt, title, className = '' }: MediaImageProps) {
+  const [activeSrc, setActiveSrc] = useState(src);
+  const [fallbackStep, setFallbackStep] = useState<0 | 1 | 2 | 3>(0);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setActiveSrc(src);
+    setFallbackStep(0);
+    setIsLoaded(false);
+  }, [src]);
+
+  const handleImageError = () => {
+    if (fallbackStep === 0 && activeSrc.includes('maxresdefault.jpg')) {
+      setFallbackStep(1);
+      setActiveSrc(activeSrc.replace('maxresdefault.jpg', 'hqdefault.jpg'));
+      return;
+    }
+    if (fallbackStep < 2 && activeSrc !== DEFAULT_POSTER_FALLBACK) {
+      setFallbackStep(2);
+      setActiveSrc(DEFAULT_POSTER_FALLBACK);
+      return;
+    }
+    setFallbackStep(3);
+  };
+
+  if (!activeSrc || fallbackStep === 3) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1A1A22] via-[#141418] to-[#0A0A0C] p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1A1A22] via-[#141418] to-[#050508] p-4 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -27,13 +51,25 @@ export function MediaImage({ src, alt, title, className = '' }: MediaImageProps)
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-    />
+    <div className="relative h-full w-full overflow-hidden">
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 skeleton-shimmer"
+        />
+      )}
+      <img
+        src={activeSrc}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={() => setIsLoaded(true)}
+        onError={handleImageError}
+        className={`${className} transition-opacity duration-300 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
   );
 }

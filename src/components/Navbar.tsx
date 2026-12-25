@@ -1,141 +1,390 @@
-import { Bookmark, Film, Home, Search, Tv } from 'lucide-react';
-import { NavTab } from '../types/media';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Award,
+  Check,
+  ChevronDown,
+  Cloud,
+  Film,
+  HardDrive,
+  Layers,
+  Palette,
+  Plus,
+  Search,
+  Sparkles,
+  Tv,
+  Users,
+  Wifi,
+} from 'lucide-react';
+import { AMBIENT_BACKDROPS, VIBE_THEMES } from '../services/themeService';
+import {
+  AmbientBackdropId,
+  NavTab,
+  UserProfile,
+  VibeThemeId,
+} from '../types/media';
+import { triggerHaptic } from '../utils/haptics';
+import { ProfileAvatar } from './ProfileAvatar';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   watchlistCount: number;
+  collectionsCount: number;
+  isOfflineReady: boolean;
+  cloudSyncStatus?: 'cloud' | 'local' | 'syncing';
+  onOpenAddVideo: () => void;
+  onOpenWrapped: () => void;
+  onOpenCommandPalette: () => void;
+  activeProfile: UserProfile;
+  onOpenProfileGate: () => void;
+  vibeTheme: VibeThemeId;
+  onChangeVibeTheme: (theme: VibeThemeId) => void;
+  ambientBackdrop: AmbientBackdropId;
+  onChangeAmbientBackdrop: (backdrop: AmbientBackdropId) => void;
 }
 
-const DESKTOP_LINKS: { id: NavTab; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'movies', label: 'Movies' },
-  { id: 'series', label: 'Web Series' },
-  { id: 'watchlist', label: 'My List' },
-];
+export function Navbar({
+  activeTab,
+  onSelectTab,
+  watchlistCount,
+  collectionsCount,
+  isOfflineReady,
+  cloudSyncStatus = 'local',
+  onOpenAddVideo,
+  onOpenWrapped,
+  onOpenCommandPalette,
+  activeProfile,
+  onOpenProfileGate,
+  vibeTheme,
+  onChangeVibeTheme,
+  ambientBackdrop,
+  onChangeAmbientBackdrop,
+}: NavbarProps) {
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileContainerRef = useRef<HTMLDivElement>(null);
 
-const MOBILE_TABS: { id: NavTab; label: string; icon: typeof Home }[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'movies', label: 'Movies', icon: Film },
-  { id: 'series', label: 'Series', icon: Tv },
-  { id: 'search', label: 'Search', icon: Search },
-  { id: 'watchlist', label: 'My List', icon: Bookmark },
-];
+  const currentVibe =
+    VIBE_THEMES.find((t) => t.id === vibeTheme) || VIBE_THEMES[0];
 
-export function Navbar({ activeTab, onSelectTab, watchlistCount }: NavbarProps) {
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        profileContainerRef.current &&
+        !profileContainerRef.current.contains(e.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [profileMenuOpen]);
+
   return (
-    <>
-      {/* Desktop Top Bar: 3-zone contract */}
-      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-16 items-center justify-between gap-8 px-6 lg:px-12 bg-[#0A0A0C]/80 backdrop-blur-md border-b border-white/[0.06]">
-        {/* Zone 1: Brand Wordmark */}
+    <header className="fixed top-0 left-0 right-0 z-40 h-16 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-12 bg-[var(--bg-base)]/75 backdrop-blur-xl border-b border-white/10 transition-colors duration-300">
+      {/* Left: Brand Wordmark only */}
+      <button
+        type="button"
+        onClick={() => onSelectTab('home')}
+        className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-md px-1"
+      >
+        Campus<span className="text-[var(--accent-primary)]">Stream</span>
+      </button>
+
+      {/* Right: Search + Compact + Add + Profile Avatar Dropdown */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* Search Icon / Compact Search Trigger */}
         <button
           type="button"
-          onClick={() => onSelectTab('home')}
-          className="font-display text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] rounded-md px-1"
+          onClick={() => {
+            triggerHaptic(10);
+            onOpenCommandPalette();
+          }}
+          aria-label="Search titles and commands (Ctrl+K)"
+          title="Search (Ctrl+K)"
+          className="h-10 min-w-[40px] inline-flex items-center justify-center gap-2 px-2.5 sm:px-3.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] backdrop-blur-xl border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          Campus<span className="text-[#E50914]">Stream</span>
+          <Search className="h-4 w-4 text-[var(--accent-primary)] shrink-0" />
+          <span className="hidden sm:inline text-zinc-300">Search</span>
+          <kbd className="hidden lg:inline-block px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-zinc-400">
+            Ctrl+K
+          </kbd>
         </button>
 
-        {/* Zone 2: Single-line navigation links */}
-        <nav
-          aria-label="Primary navigation"
-          className="flex items-center gap-7 text-sm font-medium"
+        {/* Compact + Add Button */}
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic(12);
+            onOpenAddVideo();
+          }}
+          aria-label="Add YouTube video or playlist"
+          className="h-10 inline-flex items-center gap-1.5 px-3 sm:px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-semibold shadow-[0_0_20px_var(--accent-glow)] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          {DESKTOP_LINKS.map((link) => {
-            const isActive = activeTab === link.id;
-            return (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => onSelectTab(link.id)}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] rounded-sm ${
-                  isActive
-                    ? 'text-white font-semibold'
-                    : 'text-[#9CA3AF] hover:text-white'
-                }`}
-              >
-                <span>{link.label}</span>
-                {link.id === 'watchlist' && watchlistCount > 0 && (
-                  <span className="ml-1.5 text-xs font-mono tabular-nums text-[#9CA3AF]">
-                    ({watchlistCount})
-                  </span>
-                )}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E50914] rounded-full"
+          <Plus className="h-4 w-4 shrink-0" />
+          <span>Add</span>
+        </button>
+
+        {/* Profile Avatar & Clean Hub Dropdown */}
+        <div className="relative shrink-0" ref={profileContainerRef}>
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(10);
+              setProfileMenuOpen((prev) => !prev);
+            }}
+            aria-expanded={profileMenuOpen}
+            aria-label={`Active profile ${activeProfile.name}. Open account and settings menu`}
+            className="h-10 inline-flex items-center gap-1.5 pl-1 pr-1.5 sm:pr-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] backdrop-blur-xl border border-white/10 text-xs font-medium text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <ProfileAvatar
+              avatarId={activeProfile.avatarId}
+              name={activeProfile.name}
+              size="sm"
+            />
+            <ChevronDown className="hidden sm:block h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
+          </button>
+
+          {profileMenuOpen && (
+            <div
+              role="menu"
+              aria-label="Profile, themes, and status menu"
+              className="absolute right-0 mt-2 w-72 sm:w-80 max-h-[80vh] overflow-y-auto rounded-2xl bg-[#0B0D16]/95 backdrop-blur-2xl border border-white/15 p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 space-y-2.5 animate-view-in"
+            >
+              {/* Active Profile Summary */}
+              <div className="flex items-center justify-between gap-2.5 px-2 py-1.5 border-b border-white/10 pb-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <ProfileAvatar
+                    avatarId={activeProfile.avatarId}
+                    name={activeProfile.name}
+                    size="sm"
                   />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white truncate">
+                      {activeProfile.name}
+                    </p>
+                    <p className="text-[11px] text-[#9CA3AF] tabular-nums">
+                      My List: {watchlistCount} · Collections: {collectionsCount}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onOpenProfileGate();
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-[11px] font-medium text-white shrink-0 cursor-pointer inline-flex items-center gap-1"
+                >
+                  <Users className="h-3 w-3" />
+                  <span>Switch</span>
+                </button>
+              </div>
 
-        {/* Zone 3: Single primary search action */}
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={() => onSelectTab('search')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${
-              activeTab === 'search'
-                ? 'bg-[#E50914] border-[#E50914] text-white shadow-[0_0_20px_rgba(229,9,20,0.35)]'
-                : 'bg-[#141418] border-white/10 text-zinc-200 hover:border-white/25 hover:text-white'
-            }`}
-          >
-            <Search className="h-4 w-4" />
-            <span>Search</span>
-          </button>
-        </div>
-      </header>
+              {/* Status Pills: Cloud Sync + Offline Ready */}
+              <div className="grid grid-cols-2 gap-1.5">
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-[11px] text-zinc-200">
+                  {cloudSyncStatus === 'local' ? (
+                    <HardDrive className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                  ) : (
+                    <Cloud
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        cloudSyncStatus === 'syncing'
+                          ? 'text-amber-400 animate-pulse'
+                          : 'text-emerald-400'
+                      }`}
+                    />
+                  )}
+                  <span className="truncate">
+                    {cloudSyncStatus === 'syncing'
+                      ? 'Syncing...'
+                      : cloudSyncStatus === 'cloud'
+                        ? 'Cloud Synced'
+                        : 'Local Sync'}
+                  </span>
+                </div>
 
-      {/* Mobile Top Brand Strip (scrolls naturally so sticky height stays <= 15%) */}
-      <div className="flex md:hidden items-center justify-between px-4 h-13 bg-[#0A0A0C] border-b border-white/[0.06]">
-        <button
-          type="button"
-          onClick={() => onSelectTab('home')}
-          className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0"
-        >
-          Campus<span className="text-[#E50914]">Stream</span>
-        </button>
-        <div className="flex items-center gap-1.5">
-          <PWAInstallButton variant="compact" />
-          <button
-            type="button"
-            onClick={() => onSelectTab('search')}
-            aria-label="Search titles"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-zinc-300 hover:text-white"
-          >
-            <Search className="h-5 w-5" />
-          </button>
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-[11px] text-zinc-200">
+                  <Wifi
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      isOfflineReady ? 'text-emerald-400' : 'text-zinc-400'
+                    }`}
+                  />
+                  <span className="truncate">
+                    {isOfflineReady ? 'Offline Ready' : 'PWA Active'}
+                  </span>
+                </div>
+              </div>
+
+              {/* My Wrapped & Library Views */}
+              <div className="space-y-0.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onOpenWrapped();
+                  }}
+                  className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-zinc-100 hover:bg-white/10 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Award className="h-4 w-4 text-[var(--accent-primary)]" />
+                    <span>My Wrapped</span>
+                  </span>
+                  <span className="text-[10px] text-[#9CA3AF]">Stats</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onSelectTab('movies');
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer ${
+                    activeTab === 'movies'
+                      ? 'bg-white/10 text-white'
+                      : 'text-zinc-200 hover:bg-white/10'
+                  }`}
+                >
+                  <Film className="h-4 w-4 text-[var(--accent-primary)]" />
+                  <span>Movies</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onSelectTab('series');
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer ${
+                    activeTab === 'series'
+                      ? 'bg-white/10 text-white'
+                      : 'text-zinc-200 hover:bg-white/10'
+                  }`}
+                >
+                  <Tv className="h-4 w-4 text-[var(--accent-primary)]" />
+                  <span>Web Series</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onSelectTab('collections');
+                  }}
+                  className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer ${
+                    activeTab === 'collections'
+                      ? 'bg-white/10 text-white'
+                      : 'text-zinc-200 hover:bg-white/10'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Layers className="h-4 w-4 text-[var(--accent-primary)]" />
+                    <span>Hostel Collections</span>
+                  </span>
+                  {collectionsCount > 0 && (
+                    <span className="text-[11px] font-mono text-[#9CA3AF] tabular-nums">
+                      {collectionsCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Theme / Vibe Switcher */}
+              <div className="pt-2 border-t border-white/10 space-y-1">
+                <div className="px-2 py-0.5 text-[11px] font-semibold text-[#9CA3AF] flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Palette className="h-3 w-3 text-[var(--accent-primary)]" />
+                    <span>Theme / Vibe</span>
+                  </span>
+                  <span className="text-[10px] font-normal text-zinc-400">
+                    {currentVibe.label}
+                  </span>
+                </div>
+
+                {VIBE_THEMES.map((theme) => {
+                  const selected = theme.id === vibeTheme;
+                  return (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        triggerHaptic(12);
+                        onChangeVibeTheme(theme.id);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-white/10 text-white'
+                          : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="h-3.5 w-3.5 rounded-full shrink-0 ring-1 ring-white/25"
+                          style={{
+                            background: `linear-gradient(135deg, ${theme.swatch}, ${theme.secondarySwatch})`,
+                          }}
+                        />
+                        <span className="text-xs font-medium truncate">
+                          {theme.label}
+                        </span>
+                      </div>
+                      {selected && (
+                        <Check className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Ambient Backdrop */}
+              <div className="pt-2 border-t border-white/10 space-y-1">
+                <div className="px-2 py-0.5 text-[11px] font-semibold text-[#9CA3AF] flex items-center gap-1.5">
+                  <Sparkles className="h-3 w-3 text-[var(--accent-secondary)]" />
+                  <span>Ambient Backdrop</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  {AMBIENT_BACKDROPS.map((bg) => {
+                    const selected = bg.id === ambientBackdrop;
+                    return (
+                      <button
+                        key={bg.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        onClick={() => onChangeAmbientBackdrop(bg.id)}
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-medium truncate text-left transition-colors cursor-pointer border ${
+                          selected
+                            ? 'bg-[var(--accent-primary)]/20 border-[var(--accent-primary)]/45 text-white'
+                            : 'bg-white/[0.03] border-white/[0.06] text-zinc-300 hover:text-white'
+                        }`}
+                      >
+                        {bg.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* PWA Install Trigger if supported */}
+              <div className="pt-1 flex justify-end">
+                <PWAInstallButton variant="compact" />
+              </div>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Mobile Fixed Bottom Navigation Bar (compact 56px = ~8% viewport height) */}
-      <nav
-        aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#0A0A0C]/90 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5 items-center"
-      >
-        {MOBILE_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onSelectTab(tab.id)}
-              className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ${
-                isActive ? 'text-[#E50914]' : 'text-[#9CA3AF]'
-              }`}
-            >
-              <Icon className="h-5 w-5" strokeWidth={isActive ? 2.25 : 1.75} />
-              <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-    </>
+    </header>
   );
 }

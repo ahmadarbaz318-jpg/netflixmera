@@ -11,6 +11,7 @@
     "rating": "8.7",
     "duration": "12m",
     "durationSeconds": 734,
+    "skipIntro": 45,
     "posterUrl": "/src/assets/images/poster_orbital_drift_1798055630191.jpg",
     "backdropUrl": "/src/assets/images/hero_orbital_drift_1798055628614.jpg",
     "description": "Stranded on an obsidian moon orbiting a ringed gas giant, a telemetry engineer uncovers a rogue signal buried beneath the ice shelf—forcing a race against solar eclipse.",
@@ -34,6 +35,7 @@
     "rating": "8.9",
     "duration": "4 Episodes",
     "durationSeconds": 888,
+    "skipIntro": 42,
     "posterUrl": "/src/assets/images/poster_monsoon_echoes_1798055636184.jpg",
     "backdropUrl": "/src/assets/images/hero_monsoon_echoes_1798055628988.jpg",
     "description": "During Mumbai's heaviest monsoon in a decade, an investigative campus reporter traces a series of encrypted cassette tapes left inside heritage railway arcades.",
@@ -51,6 +53,7 @@
         "title": "Rain on Platform Four",
         "duration": "14m",
         "durationSeconds": 888,
+        "skipIntro": 42,
         "description": "An unmarked magnetic tape surfaces in the university archive hours before the midnight blackout.",
         "videoType": "youtube",
         "videoSource": "eRsGyueVLvQ"
@@ -61,6 +64,7 @@
         "title": "Sodium Vapor",
         "duration": "12m",
         "durationSeconds": 734,
+        "skipIntro": 35,
         "description": "Meera decodes the second frequency and tracks a courier through flooded colonial arcades.",
         "videoType": "youtube",
         "videoSource": "R6MlUcmOul8"
@@ -71,6 +75,7 @@
         "title": "The Analog Alibi",
         "duration": "11m",
         "durationSeconds": 654,
+        "skipIntro": 35,
         "description": "A retired sound engineer reveals who funded the underground press twenty years ago.",
         "videoType": "youtube",
         "videoSource": "TLkA0RELQ1g"
@@ -81,6 +86,7 @@
         "title": "After the Tide",
         "duration": "15m",
         "durationSeconds": 888,
+        "skipIntro": 40,
         "description": "As the storm clears over the bay, the final broadcast goes live across every campus speaker.",
         "videoType": "youtube",
         "videoSource": "cH2PH0auTUU"
@@ -99,6 +105,7 @@
     "rating": "8.5",
     "duration": "4 Episodes",
     "durationSeconds": 596,
+    "skipIntro": 30,
     "posterUrl": "/src/assets/images/poster_campus_chronicles_1798055629429.jpg",
     "backdropUrl": "/posters/backdrop_campus.svg",
     "description": "Four architecture and film students attempt to save their historic hostel courtyard from demolition by staging an overnight cinema festival.",
@@ -116,6 +123,7 @@
         "title": "Golden Hour Blueprints",
         "duration": "8m",
         "durationSeconds": 465,
+        "skipIntro": 30,
         "description": "The architecture wing discovers the demolition notice pinned behind the library noticeboard.",
         "videoType": "youtube",
         "videoSource": "TLkA0RELQ1g"
