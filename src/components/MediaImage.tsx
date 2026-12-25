@@ -64,7 +64,16 @@ export function MediaImage({ src, alt, title, className = '' }: MediaImageProps)
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onLoad={() => setIsLoaded(true)}
+        onLoad={(e) => {
+          if (
+            e.currentTarget.naturalWidth <= 120 &&
+            activeSrc.includes('maxresdefault.jpg')
+          ) {
+            handleImageError();
+            return;
+          }
+          setIsLoaded(true);
+        }}
         onError={handleImageError}
         className={`${className} transition-opacity duration-300 ${
           isLoaded ? 'opacity-100' : 'opacity-0'

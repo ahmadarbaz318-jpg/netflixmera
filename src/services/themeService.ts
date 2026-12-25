@@ -2,6 +2,7 @@ import { AmbientBackdropId, VibeThemeId } from '../types/media';
 
 const VIBE_STORAGE_KEY = 'campusstream_vibe_theme';
 const BACKDROP_STORAGE_KEY = 'campusstream_ambient_backdrop';
+const DYNAMIC_BG_STORAGE_KEY = 'campusstream_dynamic_bg_enabled';
 
 export interface VibeThemeOption {
   id: VibeThemeId;
@@ -124,3 +125,22 @@ export function applyAmbientBackdrop(backdropId: AmbientBackdropId): void {
     // Ignore storage write errors
   }
 }
+
+export function getSavedDynamicBackground(): boolean {
+  try {
+    const saved = localStorage.getItem(DYNAMIC_BG_STORAGE_KEY);
+    if (saved === 'false') return false;
+  } catch {
+    // Ignore storage read errors
+  }
+  return true;
+}
+
+export function saveDynamicBackground(enabled: boolean): void {
+  try {
+    localStorage.setItem(DYNAMIC_BG_STORAGE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore storage write errors
+  }
+}
+

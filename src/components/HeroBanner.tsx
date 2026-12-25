@@ -47,7 +47,7 @@ export function HeroBanner({
   return (
     <section
       aria-label="Featured spotlight"
-      className="relative w-full min-h-[68vh] sm:min-h-[76vh] lg:min-h-[82vh] max-h-[840px] flex items-end overflow-hidden bg-[#050508]/60"
+      className="relative w-full min-h-[68vh] sm:min-h-[76vh] lg:min-h-[82vh] max-h-[840px] flex items-end overflow-hidden bg-transparent"
     >
       {/* Widescreen Backdrop with Subtle Ken Burns Zoom */}
       <div className="absolute inset-0 overflow-hidden">
@@ -63,11 +63,11 @@ export function HeroBanner({
         {/* Multi-directional contrast scrims */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/55 to-black/25"
+          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[var(--bg-base)]/95 via-[var(--bg-base)]/48 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"
         />
       </div>
 

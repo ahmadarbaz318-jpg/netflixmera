@@ -78,7 +78,9 @@ import {
   applyAmbientBackdrop,
   applyVibeTheme,
   getSavedAmbientBackdrop,
+  getSavedDynamicBackground,
   getSavedVibeTheme,
+  saveDynamicBackground,
 } from './services/themeService';
 import { triggerHaptic } from './utils/haptics';
 import {
@@ -145,12 +147,15 @@ export default function App() {
   const [isSplitViewOpen, setIsSplitViewOpen] = useState(false);
   const [momentsVersion, setMomentsVersion] = useState(0);
 
-  // Luxury Cinema Palette & Ambient Backdrop
+  // Luxury Cinema Palette, Ambient Backdrop & Dynamic Background Toggle
   const [vibeTheme, setVibeTheme] = useState<VibeThemeId>(() =>
     getSavedVibeTheme()
   );
   const [ambientBackdrop, setAmbientBackdrop] = useState<AmbientBackdropId>(
     () => getSavedAmbientBackdrop()
+  );
+  const [dynamicBgEnabled, setDynamicBgEnabled] = useState<boolean>(() =>
+    getSavedDynamicBackground()
   );
 
   useEffect(() => {
@@ -160,6 +165,24 @@ export default function App() {
   useEffect(() => {
     applyAmbientBackdrop(ambientBackdrop);
   }, [ambientBackdrop]);
+
+  useEffect(() => {
+    saveDynamicBackground(dynamicBgEnabled);
+    if (!dynamicBgEnabled) {
+      setHoveredMedia(null);
+    }
+  }, [dynamicBgEnabled]);
+
+  const handleHoverMedia = useCallback(
+    (item: MediaItem | null) => {
+      if (!dynamicBgEnabled) {
+        setHoveredMedia(null);
+        return;
+      }
+      setHoveredMedia(item);
+    },
+    [dynamicBgEnabled]
+  );
 
   // Global Ctrl+K / Cmd+K Spotlight Command Palette Shortcut
   useEffect(() => {
@@ -763,16 +786,24 @@ export default function App() {
   }, [catalog, homeFilter, homeQuery, isHomeFiltering]);
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-base)] text-[#F9FAFB] flex flex-col pb-24 transition-colors duration-300">
+    <div className="relative min-h-screen bg-transparent text-[#F9FAFB] flex flex-col pb-24 transition-colors duration-300">
       {/* 1s Cinematic Intro Splash (once per session, skippable) */}
       <CinematicSplash />
 
       {/* Living Obsidian Mesh + Themed Ambient Backdrops + Desktop Spotlight Cursor + Poster Morphing */}
       <LivingBackground
         activePosterUrl={
-          hoveredMedia?.backdropUrl || hoveredMedia?.posterUrl || null
+          dynamicBgEnabled
+            ? hoveredMedia?.backdropUrl || hoveredMedia?.posterUrl || null
+            : null
+        }
+        fallbackPosterUrl={
+          dynamicBgEnabled
+            ? hoveredMedia?.posterUrl || '/posters/backdrop_campus.svg'
+            : null
         }
         ambientBackdrop={ambientBackdrop}
+        dynamicBgEnabled={dynamicBgEnabled}
       />
 
       <Navbar
@@ -794,6 +825,8 @@ export default function App() {
         }}
         ambientBackdrop={ambientBackdrop}
         onChangeAmbientBackdrop={setAmbientBackdrop}
+        dynamicBgEnabled={dynamicBgEnabled}
+        onToggleDynamicBg={() => setDynamicBgEnabled((prev) => !prev)}
       />
 
       <main className="relative z-10 flex-1 pb-24">
@@ -948,7 +981,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
               </div>
             )}
@@ -985,7 +1018,7 @@ export default function App() {
                           onPlay={(m) => handlePlay(m)}
                           onToggleWatchlist={handleToggleWatchlist}
                           onToggleUpvote={handleToggleUpvote}
-                          onHoverMedia={setHoveredMedia}
+                          onHoverMedia={handleHoverMedia}
                         />
                       </div>
                     ))}
@@ -1004,7 +1037,7 @@ export default function App() {
                 {continueWatchingItems.length > 0 && (
                   <MediaCarousel
                     title="Continue Watching"
-                    subtitle={`Pick up right where ${activeProfile.name} left off`}
+                    subtitle="Pick up right where you left off"
                     items={continueWatchingItems}
                     watchlistIds={watchlistIds}
                     upvotedIds={upvotedIds}
@@ -1013,7 +1046,7 @@ export default function App() {
                     onPlay={(item) => handlePlay(item)}
                     onToggleWatchlist={handleToggleWatchlist}
                     onToggleUpvote={handleToggleUpvote}
-                    onHoverMedia={setHoveredMedia}
+                    onHoverMedia={handleHoverMedia}
                     continueEntries={continueMap}
                     onRemoveContinue={handleRemoveContinue}
                   />
@@ -1028,7 +1061,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 {timeSlotItems.length > 0 && (
@@ -1043,7 +1076,7 @@ export default function App() {
                     onPlay={(item) => handlePlay(item)}
                     onToggleWatchlist={handleToggleWatchlist}
                     onToggleUpvote={handleToggleUpvote}
-                    onHoverMedia={setHoveredMedia}
+                    onHoverMedia={handleHoverMedia}
                   />
                 )}
 
@@ -1059,7 +1092,7 @@ export default function App() {
                     onPlay={(item) => handlePlay(item)}
                     onToggleWatchlist={handleToggleWatchlist}
                     onToggleUpvote={handleToggleUpvote}
-                    onHoverMedia={setHoveredMedia}
+                    onHoverMedia={handleHoverMedia}
                   />
                 )}
 
@@ -1073,7 +1106,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <SponsorShoutoutCard />
@@ -1088,7 +1121,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <MediaCarousel
@@ -1101,7 +1134,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <MediaCarousel
@@ -1114,7 +1147,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <MediaCarousel
@@ -1127,7 +1160,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <MediaCarousel
@@ -1140,7 +1173,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <MediaCarousel
@@ -1153,7 +1186,7 @@ export default function App() {
                   onPlay={(item) => handlePlay(item)}
                   onToggleWatchlist={handleToggleWatchlist}
                   onToggleUpvote={handleToggleUpvote}
-                  onHoverMedia={setHoveredMedia}
+                  onHoverMedia={handleHoverMedia}
                 />
 
                 <AffiliateGearShelf />
@@ -1175,7 +1208,7 @@ export default function App() {
             onPlay={(item) => handlePlay(item)}
             onToggleWatchlist={handleToggleWatchlist}
             onToggleUpvote={handleToggleUpvote}
-            onHoverMedia={setHoveredMedia}
+            onHoverMedia={handleHoverMedia}
             onGoHome={() => handleSelectTab('home')}
           />
         ) : (
@@ -1190,7 +1223,7 @@ export default function App() {
             onPlay={(item) => handlePlay(item)}
             onToggleWatchlist={handleToggleWatchlist}
             onToggleUpvote={handleToggleUpvote}
-            onHoverMedia={setHoveredMedia}
+            onHoverMedia={handleHoverMedia}
             onRemoveContinue={handleRemoveContinue}
             onGoHome={() => handleSelectTab('home')}
           />
@@ -1198,7 +1231,7 @@ export default function App() {
       </main>
 
       {/* Clean Minimal Glass Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-[var(--bg-base)]/75 backdrop-blur-xl pb-8 pt-8">
+      <footer className="relative z-10 border-t border-white/10 bg-black/60 backdrop-blur-xl pb-8 pt-8">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#9CA3AF]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-display font-bold text-sm text-white">

@@ -42,6 +42,8 @@ interface NavbarProps {
   onChangeVibeTheme: (theme: VibeThemeId) => void;
   ambientBackdrop: AmbientBackdropId;
   onChangeAmbientBackdrop: (backdrop: AmbientBackdropId) => void;
+  dynamicBgEnabled: boolean;
+  onToggleDynamicBg: () => void;
 }
 
 export function Navbar({
@@ -60,6 +62,8 @@ export function Navbar({
   onChangeVibeTheme,
   ambientBackdrop,
   onChangeAmbientBackdrop,
+  dynamicBgEnabled,
+  onToggleDynamicBg,
 }: NavbarProps) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileContainerRef = useRef<HTMLDivElement>(null);
@@ -348,33 +352,72 @@ export function Navbar({
                 })}
               </div>
 
-              {/* Ambient Backdrop */}
-              <div className="pt-2 border-t border-white/10 space-y-1">
-                <div className="px-2 py-0.5 text-[11px] font-semibold text-[#9CA3AF] flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3 text-[var(--accent-secondary)]" />
-                  <span>Ambient Backdrop</span>
+              {/* Dynamic Background Toggle + Ambient Backdrop */}
+              <div className="pt-2 border-t border-white/10 space-y-2">
+                <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-white">
+                      <Sparkles className="h-3.5 w-3.5 text-[var(--accent-secondary)] shrink-0" />
+                      <span>Dynamic Background</span>
+                    </div>
+                    <p className="text-[10px] text-[#9CA3AF] truncate pl-5">
+                      {dynamicBgEnabled
+                        ? 'Poster glow & ambient orbs ON'
+                        : 'Solid dark theme active'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={dynamicBgEnabled}
+                    aria-label="Toggle Dynamic Background"
+                    onClick={() => {
+                      triggerHaptic(12);
+                      onToggleDynamicBg();
+                    }}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      dynamicBgEnabled
+                        ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] shadow-[0_0_12px_var(--accent-glow)]'
+                        : 'bg-white/10 border-white/15'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                        dynamicBgEnabled ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
                 </div>
-                <div className="grid grid-cols-2 gap-1">
-                  {AMBIENT_BACKDROPS.map((bg) => {
-                    const selected = bg.id === ambientBackdrop;
-                    return (
-                      <button
-                        key={bg.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={selected}
-                        onClick={() => onChangeAmbientBackdrop(bg.id)}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-medium truncate text-left transition-colors cursor-pointer border ${
-                          selected
-                            ? 'bg-[var(--accent-primary)]/20 border-[var(--accent-primary)]/45 text-white'
-                            : 'bg-white/[0.03] border-white/[0.06] text-zinc-300 hover:text-white'
-                        }`}
-                      >
-                        {bg.label}
-                      </button>
-                    );
-                  })}
-                </div>
+
+                {dynamicBgEnabled && (
+                  <div className="space-y-1">
+                    <div className="px-2 py-0.5 text-[11px] font-semibold text-[#9CA3AF]">
+                      Ambient Backdrop
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {AMBIENT_BACKDROPS.map((bg) => {
+                        const selected = bg.id === ambientBackdrop;
+                        return (
+                          <button
+                            key={bg.id}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected}
+                            onClick={() => onChangeAmbientBackdrop(bg.id)}
+                            className={`px-2 py-1.5 rounded-lg text-[11px] font-medium truncate text-left transition-colors cursor-pointer border ${
+                              selected
+                                ? 'bg-[var(--accent-primary)]/20 border-[var(--accent-primary)]/45 text-white'
+                                : 'bg-white/[0.03] border-white/[0.06] text-zinc-300 hover:text-white'
+                            }`}
+                          >
+                            {bg.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* PWA Install Trigger if supported */}

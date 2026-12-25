@@ -130,6 +130,12 @@ export function MediaCard({
     onHoverMedia?.(null);
   };
 
+  const handleArticleBlur = (e: React.FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      handlePointerLeave();
+    }
+  };
+
   const handleUpvoteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!onToggleUpvote) return;
@@ -178,7 +184,8 @@ export function MediaCard({
         onMouseEnter={handlePointerEnter}
         onMouseLeave={handlePointerLeave}
         onFocus={handlePointerEnter}
-        onBlur={handlePointerLeave}
+        onBlur={handleArticleBlur}
+        onClick={() => onHoverMedia?.(item)}
         className="group relative flex-none w-[264px] sm:w-[304px] rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/10 overflow-hidden transition-all duration-200 ease-out hover:border-white/25 hover:scale-[1.02]"
       >
         <div
@@ -186,12 +193,16 @@ export function MediaCard({
           onMouseMove={handlePointerMove}
           onMouseLeave={() => setTilt(INITIAL_TILT)}
           style={tiltStyle}
-          onClick={() => onPlay(item)}
+          onClick={() => {
+            onHoverMedia?.(item);
+            onPlay(item);
+          }}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
+              onHoverMedia?.(item);
               onPlay(item);
             }
           }}
@@ -261,7 +272,10 @@ export function MediaCard({
         <div className="p-3.5 flex items-center justify-between gap-2.5">
           <button
             type="button"
-            onClick={() => onSelect(item)}
+            onClick={() => {
+              onHoverMedia?.(item);
+              onSelect(item);
+            }}
             className="text-left min-w-0 flex-1 cursor-pointer"
           >
             <h3 className="text-sm font-semibold text-white truncate hover:text-[var(--accent-primary)] transition-colors">
@@ -277,7 +291,10 @@ export function MediaCard({
 
           <button
             type="button"
-            onClick={() => onPlay(item)}
+            onClick={() => {
+              onHoverMedia?.(item);
+              onPlay(item);
+            }}
             className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
           >
             <Play className="h-3 w-3 fill-current" />
@@ -295,7 +312,8 @@ export function MediaCard({
       onMouseEnter={handlePointerEnter}
       onMouseLeave={handlePointerLeave}
       onFocus={handlePointerEnter}
-      onBlur={handlePointerLeave}
+      onBlur={handleArticleBlur}
+      onClick={() => onHoverMedia?.(item)}
       className={`group relative flex-none flex flex-col transition-all duration-200 ${
         isPreviewExpanded ? 'z-30' : 'z-10'
       } ${cardWidthClass || 'w-[152px] sm:w-[180px] md:w-[196px]'}`}
@@ -313,7 +331,10 @@ export function MediaCard({
       >
         <button
           type="button"
-          onClick={() => onSelect(item)}
+          onClick={() => {
+            onHoverMedia?.(item);
+            onSelect(item);
+          }}
           className="block h-full w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
           aria-label={`View details for ${item.title}`}
         >
@@ -364,6 +385,7 @@ export function MediaCard({
               onClick={(e) => {
                 e.stopPropagation();
                 triggerHaptic(15);
+                onHoverMedia?.(item);
                 onPlay(item);
               }}
               aria-label={`Play ${item.title}`}
@@ -447,7 +469,10 @@ export function MediaCard({
       <div className="mt-2.5 flex items-start justify-between gap-2">
         <button
           type="button"
-          onClick={() => onSelect(item)}
+          onClick={() => {
+            onHoverMedia?.(item);
+            onSelect(item);
+          }}
           className="text-left min-w-0 flex-1 cursor-pointer focus-visible:outline-none focus-visible:underline"
         >
           <h3 className="text-sm font-semibold text-white truncate group-hover:text-[var(--accent-primary)] transition-colors">

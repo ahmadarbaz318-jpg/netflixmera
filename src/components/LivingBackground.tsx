@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientBackdropId } from '../types/media';
 
 interface LivingBackgroundProps {
   activePosterUrl: string | null;
+  fallbackPosterUrl?: string | null;
   ambientBackdrop: AmbientBackdropId;
+  dynamicBgEnabled?: boolean;
 }
+
+const DEFAULT_FALLBACK_POSTER = '/posters/backdrop_campus.svg';
 
 const NEBULA_STARS = [
   { x: 8, y: 12, r: 1.4, delay: '0s' },
@@ -28,26 +32,70 @@ const NEBULA_STARS = [
 
 export function LivingBackground({
   activePosterUrl,
+  fallbackPosterUrl = null,
   ambientBackdrop,
+  dynamicBgEnabled = true,
 }: LivingBackgroundProps) {
   const [displayedUrl, setDisplayedUrl] = useState<string | null>(null);
+  const [fallbackStep, setFallbackStep] = useState<0 | 1 | 2 | 3>(0);
   const [isVisible, setIsVisible] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!dynamicBgEnabled) {
+      setIsVisible(false);
+      setDisplayedUrl(null);
+      setFallbackStep(0);
+      return;
+    }
+
     if (activePosterUrl) {
       setDisplayedUrl(activePosterUrl);
+      setFallbackStep(0);
       const id = window.requestAnimationFrame(() => setIsVisible(true));
       return () => window.cancelAnimationFrame(id);
     }
+
     setIsVisible(false);
-    const timeout = window.setTimeout(() => setDisplayedUrl(null), 500);
+    const timeout = window.setTimeout(() => {
+      setDisplayedUrl(null);
+      setFallbackStep(0);
+    }, 450);
     return () => window.clearTimeout(timeout);
-  }, [activePosterUrl]);
+  }, [activePosterUrl, dynamicBgEnabled]);
+
+  const handlePosterError = useCallback(() => {
+    if (!displayedUrl) return;
+    if (fallbackStep === 0 && displayedUrl.includes('maxresdefault.jpg')) {
+      setFallbackStep(1);
+      setDisplayedUrl(displayedUrl.replace('maxresdefault.jpg', 'hqdefault.jpg'));
+      return;
+    }
+    if (
+      fallbackStep < 2 &&
+      fallbackPosterUrl &&
+      displayedUrl !== fallbackPosterUrl
+    ) {
+      const normalized = fallbackPosterUrl.includes('maxresdefault.jpg')
+        ? fallbackPosterUrl.replace('maxresdefault.jpg', 'hqdefault.jpg')
+        : fallbackPosterUrl;
+      if (normalized !== displayedUrl) {
+        setFallbackStep(2);
+        setDisplayedUrl(normalized);
+        return;
+      }
+    }
+    if (fallbackStep < 3 && displayedUrl !== DEFAULT_FALLBACK_POSTER) {
+      setFallbackStep(3);
+      setDisplayedUrl(DEFAULT_FALLBACK_POSTER);
+      return;
+    }
+    setDisplayedUrl(null);
+  }, [displayedUrl, fallbackStep, fallbackPosterUrl]);
 
   // Interactive Spotlight Cursor Glow (Desktop pointer-fine only, 60fps via CSS vars + rAF)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!dynamicBgEnabled || typeof window === 'undefined') return;
     const isDesktopPointer =
       window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,15 +135,15 @@ export function LivingBackground({
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
     };
-  }, []);
+  }, [dynamicBgEnabled]);
 
   return (
     <div
       aria-hidden="true"
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[var(--bg-base)] transition-colors duration-300"
     >
-      {/* Layer 1: Themed Ambient Backdrop */}
-      {ambientBackdrop === 'bokeh' && (
+      {/* Layer 1: Themed Ambient Backdrop (disabled when Dynamic Background is OFF) */}
+      {dynamicBgEnabled && ambientBackdrop === 'bokeh' && (
         <div className="absolute inset-0">
           <div
             className="absolute -top-[18%] -left-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-[130px] opacity-40 animate-aurora-1"
@@ -118,7 +166,6 @@ export function LivingBackground({
                 'radial-gradient(circle, var(--accent-secondary) 0%, transparent 72%)',
             }}
           />
-          {/* Soft Rainy City Bokeh Circles */}
           <div
             className="absolute top-[24%] left-[18%] h-28 w-28 rounded-full blur-2xl opacity-20 animate-aurora-2"
             style={{ backgroundColor: 'var(--accent-primary)' }}
@@ -130,7 +177,7 @@ export function LivingBackground({
         </div>
       )}
 
-      {ambientBackdrop === 'nebula' && (
+      {dynamicBgEnabled && ambientBackdrop === 'nebula' && (
         <div className="absolute inset-0">
           <div
             className="absolute -top-[15%] right-[10%] w-[62vw] h-[62vw] max-w-[820px] max-h-[820px] rounded-full blur-[150px] opacity-35 animate-aurora-1"
@@ -165,9 +212,8 @@ export function LivingBackground({
         </div>
       )}
 
-      {ambientBackdrop === 'curtain' && (
+      {dynamicBgEnabled && ambientBackdrop === 'curtain' && (
         <div className="absolute inset-0">
-          {/* Minimalist Warm Cinema Curtain Vertical Drapes + Spotlight */}
           <div
             className="absolute inset-0 opacity-30"
             style={{
@@ -185,39 +231,52 @@ export function LivingBackground({
         </div>
       )}
 
-      {/* Layer 2: Blurred Poster Morphing Background on Card Hover/Focus */}
-      {displayedUrl && (
+      {/* Layer 2: Blurred Poster Morphing Background on Card Hover/Focus/Click */}
+      {dynamicBgEnabled && displayedUrl && (
         <div
           className={`absolute inset-0 transition-opacity duration-500 ease-out ${
-            isVisible ? 'opacity-[0.26]' : 'opacity-0'
+            isVisible ? 'opacity-100' : 'opacity-0'
           }`}
         >
           <img
             src={displayedUrl}
             alt=""
-            loading="lazy"
             referrerPolicy="no-referrer"
-            onError={() => setDisplayedUrl(null)}
-            className="h-full w-full object-cover scale-125 blur-3xl saturate-150 transition-all duration-700"
+            onLoad={(e) => {
+              if (
+                e.currentTarget.naturalWidth <= 120 &&
+                displayedUrl.includes('maxresdefault.jpg')
+              ) {
+                handlePosterError();
+              }
+            }}
+            onError={handlePosterError}
+            className="h-full w-full object-cover scale-115 blur-2xl saturate-150 transition-all duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[var(--bg-base)]/70 via-[var(--bg-base)]/40 to-[var(--bg-base)]/95" />
+          {/* Balanced dark glass scrim so blurred poster shines through cleanly while keeping white text crisp */}
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/55" />
         </div>
       )}
 
       {/* Layer 3: Desktop Interactive Spotlight Cursor Glow */}
-      <div
-        ref={spotlightRef}
-        className="hidden md:block absolute inset-0 opacity-0 transition-opacity duration-300"
-        style={{
-          background:
-            'radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 35%), var(--accent-glow), transparent 72%)',
-          opacity: 0,
-          mixBlendMode: 'screen',
-        }}
-      />
+      {dynamicBgEnabled && (
+        <div
+          ref={spotlightRef}
+          className="hidden md:block absolute inset-0 opacity-0 transition-opacity duration-300"
+          style={{
+            background:
+              'radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 35%), var(--accent-glow), transparent 72%)',
+            opacity: 0,
+            mixBlendMode: 'screen',
+          }}
+        />
+      )}
 
       {/* Layer 4: Subtle CSS Film-Grain Texture Overlay */}
-      <div className="film-grain-overlay absolute inset-0" />
+      {dynamicBgEnabled && (
+        <div className="film-grain-overlay absolute inset-0" />
+      )}
     </div>
   );
 }
